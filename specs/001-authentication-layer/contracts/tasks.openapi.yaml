@@ -1,0 +1,369 @@
+openapi: 3.0.3
+info:
+  title: Tasks API
+  description: Protected task management endpoints requiring authentication
+  version: 1.0.0
+  contact:
+    name: Todo App API
+
+servers:
+  - url: http://localhost:8000
+    description: Local development server
+  - url: https://api.todo-app.com
+    description: Production server
+
+security:
+  - BearerAuth: []
+
+paths:
+  /tasks:
+    get:
+      summary: Get all tasks for authenticated user
+      description: Retrieve all tasks belonging to the authenticated user
+      operationId: getUserTasks
+      tags:
+        - Tasks
+      parameters:
+        - name: completed
+          in: query
+          required: false
+          schema:
+            type: boolean
+          description: Filter by completion status (true/false)
+      responses:
+        '200':
+          description: List of user's tasks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Task'
+              examples:
+                multipleTasks:
+                  value:
+                    - id: 1
+                      user_id: 550e8400-e29b-41d4-a716-446655440000
+                      title: Buy groceries
+                      description: Milk, eggs, bread
+                      completed: false
+                      created_at: 2026-02-16T10:00:00Z
+                      updated_at: 2026-02-16T10:00:00Z
+                    - id: 2
+                      user_id: 550e8400-e29b-41d4-a716-446655440000
+                      title: Finish project
+                      description: Complete authentication feature
+                      completed: true
+                      created_at: 2026-02-15T09:00:00Z
+                      updated_at: 2026-02-16T11:30:00Z
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+    post:
+      summary: Create a new task
+      description: Create a new task for the authenticated user
+      operationId: createTask
+      tags:
+        - Tasks
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTaskRequest'
+            examples:
+              simpleTask:
+                summary: Simple task
+                value:
+                  title: Buy groceries
+              detailedTask:
+                summary: Task with description
+                value:
+                  title: Finish project
+                  description: Complete authentication feature by Friday
+      responses:
+        '201':
+          description: Task created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+              examples:
+                created:
+                  value:
+                    id: 3
+                    user_id: 550e8400-e29b-41d4-a716-446655440000
+                    title: Buy groceries
+                    description: null
+                    completed: false
+                    created_at: 2026-02-16T12:00:00Z
+                    updated_at: 2026-02-16T12:00:00Z
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                emptyTitle:
+                  value:
+                    error: Title is required and cannot be empty
+                titleTooLong:
+                  value:
+                    error: Title must be 200 characters or less
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /tasks/{task_id}:
+    get:
+      summary: Get a specific task
+      description: Retrieve a single task by ID (must belong to authenticated user)
+      operationId: getTask
+      tags:
+        - Tasks
+      parameters:
+        - name: task_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Task ID
+      responses:
+        '200':
+          description: Task details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+              examples:
+                task:
+                  value:
+                    id: 1
+                    user_id: 550e8400-e29b-41d4-a716-446655440000
+                    title: Buy groceries
+                    description: Milk, eggs, bread
+                    completed: false
+                    created_at: 2026-02-16T10:00:00Z
+                    updated_at: 2026-02-16T10:00:00Z
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          description: Task not found or does not belong to user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                notFound:
+                  value:
+                    error: Task not found
+
+    put:
+      summary: Update a task
+      description: Update an existing task (must belong to authenticated user)
+      operationId: updateTask
+      tags:
+        - Tasks
+      parameters:
+        - name: task_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Task ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTaskRequest'
+            examples:
+              updateTitle:
+                summary: Update title only
+                value:
+                  title: Buy groceries and cook dinner
+              markComplete:
+                summary: Mark as completed
+                value:
+                  completed: true
+              fullUpdate:
+                summary: Update all fields
+                value:
+                  title: Buy groceries and cook dinner
+                  description: Get ingredients for pasta
+                  completed: false
+      responses:
+        '200':
+          description: Task updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+              examples:
+                updated:
+                  value:
+                    id: 1
+                    user_id: 550e8400-e29b-41d4-a716-446655440000
+                    title: Buy groceries and cook dinner
+                    description: Get ingredients for pasta
+                    completed: false
+                    created_at: 2026-02-16T10:00:00Z
+                    updated_at: 2026-02-16T12:30:00Z
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          description: Task not found or does not belong to user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                notFound:
+                  value:
+                    error: Task not found
+
+    delete:
+      summary: Delete a task
+      description: Delete an existing task (must belong to authenticated user)
+      operationId: deleteTask
+      tags:
+        - Tasks
+      parameters:
+        - name: task_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Task ID
+      responses:
+        '204':
+          description: Task deleted successfully (no content)
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          description: Task not found or does not belong to user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                notFound:
+                  value:
+                    error: Task not found
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT token obtained from /auth/sign-in endpoint
+
+  schemas:
+    Task:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Unique task identifier
+          example: 1
+        user_id:
+          type: string
+          format: uuid
+          description: Owner of the task
+          example: 550e8400-e29b-41d4-a716-446655440000
+        title:
+          type: string
+          maxLength: 200
+          description: Task title
+          example: Buy groceries
+        description:
+          type: string
+          maxLength: 2000
+          nullable: true
+          description: Detailed task description
+          example: Milk, eggs, bread
+        completed:
+          type: boolean
+          description: Whether the task is completed
+          example: false
+        created_at:
+          type: string
+          format: date-time
+          description: When the task was created
+          example: 2026-02-16T10:00:00Z
+        updated_at:
+          type: string
+          format: date-time
+          description: When the task was last updated
+          example: 2026-02-16T10:00:00Z
+
+    CreateTaskRequest:
+      type: object
+      required:
+        - title
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Task title (required)
+          example: Buy groceries
+        description:
+          type: string
+          maxLength: 2000
+          nullable: true
+          description: Task description (optional)
+          example: Milk, eggs, bread
+
+    UpdateTaskRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Updated task title
+          example: Buy groceries and cook dinner
+        description:
+          type: string
+          maxLength: 2000
+          nullable: true
+          description: Updated task description
+          example: Get ingredients for pasta
+        completed:
+          type: boolean
+          description: Updated completion status
+          example: true
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Human-readable error message
+          example: Task not found
+
+  responses:
+    UnauthorizedError:
+      description: Authentication required or token invalid/expired
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            missingToken:
+              value:
+                error: Authorization header missing
+            invalidToken:
+              value:
+                error: Invalid token
+            expiredToken:
+              value:
+                error: Token has expired
