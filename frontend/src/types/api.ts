@@ -29,6 +29,7 @@ export interface CreateTaskRequest {
   description?: string;    // Optional, max 5000 chars
   category?: 'work' | 'personal' | 'health' | 'learning';  // Optional, defaults to 'personal'
   priority?: 'high' | 'medium' | 'low';  // Optional, defaults to 'medium'
+  due_date?: string;       // Optional, ISO 8601 datetime
 }
 
 export type CreateTaskResponse = Task;
@@ -39,6 +40,7 @@ export interface UpdateTaskRequest {
   completed: boolean;
   category: 'work' | 'personal' | 'health' | 'learning';
   priority: 'high' | 'medium' | 'low';
+  due_date?: string | null; // Optional, ISO 8601 datetime
 }
 
 export type UpdateTaskResponse = Task;
