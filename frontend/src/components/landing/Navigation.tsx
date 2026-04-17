@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 
 interface NavigationProps {
   variant?: 'default' | 'signin' | 'signup';
@@ -11,7 +12,7 @@ export const Navigation: React.FC<NavigationProps> = ({ variant = 'default' }) =
   const router = useRouter();
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100">
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-100 dark:border-gray-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
@@ -31,46 +32,21 @@ export const Navigation: React.FC<NavigationProps> = ({ variant = 'default' }) =
                 />
               </svg>
             </div>
-            <span className="text-xl font-bold text-gray-900">
+            <span className="text-xl font-bold text-gray-900 dark:text-gray-100">
               The Evolution of Todo
             </span>
           </div>
 
-          {/* Center Navigation - Hidden on mobile */}
-          <div className="hidden md:flex items-center gap-8">
-            <a
-              href="#features"
-              className="text-gray-600 hover:text-gray-900 font-medium transition-colors"
-            >
-              Features
-            </a>
-            <a
-              href="#how-it-works"
-              className="text-gray-600 hover:text-gray-900 font-medium transition-colors"
-            >
-              How it Works
-            </a>
-            <a
-              href="#pricing"
-              className="text-gray-600 hover:text-gray-900 font-medium transition-colors"
-            >
-              Pricing
-            </a>
-            <a
-              href="#resources"
-              className="text-gray-600 hover:text-gray-900 font-medium transition-colors"
-            >
-              Resources
-            </a>
-          </div>
-
           {/* Right Actions */}
           <div className="flex items-center gap-4">
+            {/* Theme Toggle */}
+            <ThemeToggle />
+
             {variant === 'default' && (
               <>
                 <button
                   onClick={() => router.push('/sign-in')}
-                  className="text-gray-600 hover:text-gray-900 font-medium transition-colors"
+                  className="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 font-medium transition-colors"
                 >
                   Login
                 </button>

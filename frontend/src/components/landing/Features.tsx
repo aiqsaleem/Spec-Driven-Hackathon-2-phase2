@@ -18,7 +18,7 @@ export const Features: React.FC = () => {
           />
         </svg>
       ),
-      accentColor: 'bg-indigo-100 text-indigo-600',
+      accentColor: 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400',
     },
     {
       title: 'Priority Management',
@@ -34,7 +34,7 @@ export const Features: React.FC = () => {
           />
         </svg>
       ),
-      accentColor: 'bg-indigo-100 text-indigo-600',
+      accentColor: 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400',
     },
     {
       title: 'Progress Tracking',
@@ -50,7 +50,7 @@ export const Features: React.FC = () => {
           />
         </svg>
       ),
-      accentColor: 'bg-green-100 text-green-600',
+      accentColor: 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400',
     },
     {
       title: 'Instant Updates',
@@ -66,7 +66,7 @@ export const Features: React.FC = () => {
           />
         </svg>
       ),
-      accentColor: 'bg-indigo-100 text-indigo-600',
+      accentColor: 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400',
     },
     {
       title: 'Smart Layout',
@@ -82,7 +82,7 @@ export const Features: React.FC = () => {
           />
         </svg>
       ),
-      accentColor: 'bg-indigo-100 text-indigo-600',
+      accentColor: 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400',
     },
     {
       title: 'Lightning Fast',
@@ -98,19 +98,19 @@ export const Features: React.FC = () => {
           />
         </svg>
       ),
-      accentColor: 'bg-green-100 text-green-600',
+      accentColor: 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400',
     },
   ];
 
   return (
-    <div className="bg-gray-50 py-20 sm:py-24">
+    <div className="bg-gray-50 dark:bg-gray-900 py-20 sm:py-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center mb-16">
-          <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-4">
+          <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 dark:text-gray-100 mb-4">
             Everything you need to succeed
           </h2>
-          <p className="text-lg sm:text-xl text-gray-600 max-w-2xl mx-auto">
+          <p className="text-lg sm:text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
             Powerful features designed to keep you focused
           </p>
         </div>
@@ -120,7 +120,7 @@ export const Features: React.FC = () => {
           {features.map((feature, index) => (
             <div
               key={index}
-              className="group bg-white rounded-2xl p-8 border border-gray-200 hover:shadow-lg hover:-translate-y-1 transition-all duration-200"
+              className="group bg-white dark:bg-gray-800 rounded-2xl p-8 border border-gray-200 dark:border-gray-700 hover:shadow-lg hover:-translate-y-1 transition-all duration-200"
               style={{ animationDelay: `${index * 100}ms` }}
             >
               {/* Icon */}
@@ -131,12 +131,12 @@ export const Features: React.FC = () => {
               </div>
 
               {/* Title */}
-              <h3 className="text-xl font-bold text-gray-900 mb-3">
+              <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-3">
                 {feature.title}
               </h3>
 
               {/* Description */}
-              <p className="text-gray-600 leading-relaxed">
+              <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
                 {feature.description}
               </p>
             </div>

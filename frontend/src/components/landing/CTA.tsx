@@ -7,15 +7,15 @@ export const CTA: React.FC = () => {
   const router = useRouter();
 
   return (
-    <div className="bg-gray-50 py-20 sm:py-24">
+    <div className="bg-gray-50 dark:bg-gray-900 py-20 sm:py-24">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         {/* Main Heading */}
-        <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-6 animate-fade-in whitespace-nowrap">
+        <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 dark:text-gray-100 mb-6 animate-fade-in whitespace-nowrap">
           Ready to transform your productivity?
         </h2>
 
         {/* Subheading */}
-        <p className="text-lg sm:text-xl text-gray-600 mb-10 max-w-2xl mx-auto leading-relaxed animate-fade-in whitespace-nowrap">
+        <p className="text-lg sm:text-xl text-gray-600 dark:text-gray-300 mb-10 max-w-2xl mx-auto leading-relaxed animate-fade-in whitespace-nowrap">
           Join thousands of users who have revolutionized how they manage their tasks.
         </p>
 

@@ -1,0 +1,457 @@
+openapi: 3.1.0
+info:
+  title: AI Chatbot Chat API
+  version: 1.0.0
+  description: |
+    RESTful API for AI-powered chatbot with MCP agent architecture.
+    Supports stateless conversation management with JWT authentication.
+
+servers:
+  - url: http://localhost:8002
+    description: Local development server
+
+security:
+  - BearerAuth: []
+
+paths:
+  /api/{user_id}/chat:
+    post:
+      summary: Send chat message
+      description: |
+        Send a message to the AI chatbot and receive a response.
+        The server reconstructs conversation history from the database on each request (stateless).
+        The agent executes MCP tools as needed and returns structured responses.
+      operationId: sendChatMessage
+      tags:
+        - Chat
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          description: User ID (must match JWT token subject claim)
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatRequest'
+            examples:
+              newConversation:
+                summary: Start new conversation
+                value:
+                  message: "Add a task to buy groceries tomorrow"
+              existingConversation:
+                summary: Continue existing conversation
+                value:
+                  conversation_id: "550e8400-e29b-41d4-a716-446655440000"
+                  message: "What tasks do I have?"
+      responses:
+        '200':
+          description: Successful response with assistant message
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatResponse'
+              examples:
+                withToolCalls:
+                  summary: Response with tool execution
+                  value:
+                    conversation_id: "550e8400-e29b-41d4-a716-446655440000"
+                    message_id: "660e8400-e29b-41d4-a716-446655440001"
+                    role: "assistant"
+                    content: "I've added 'buy groceries' to your task list for tomorrow."
+                    tool_calls:
+                      - id: "770e8400-e29b-41d4-a716-446655440002"
+                        tool_name: "create_task"
+                        tool_input:
+                          title: "buy groceries"
+                          description: "tomorrow"
+                        tool_output:
+                          id: "880e8400-e29b-41d4-a716-446655440003"
+                          title: "buy groceries"
+                          completed: false
+                        status: "completed"
+                        execution_time_ms: 45
+                    timestamp: "2026-02-27T10:30:00Z"
+                withoutToolCalls:
+                  summary: Response without tool execution
+                  value:
+                    conversation_id: "550e8400-e29b-41d4-a716-446655440000"
+                    message_id: "660e8400-e29b-41d4-a716-446655440004"
+                    role: "assistant"
+                    content: "Hello! I can help you manage your tasks. What would you like to do?"
+                    tool_calls: []
+                    timestamp: "2026-02-27T10:31:00Z"
+        '400':
+          description: Bad request (invalid input)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: "Message content cannot be empty"
+                code: "INVALID_INPUT"
+        '401':
+          description: Unauthorized (invalid or missing JWT token)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: "Invalid or expired authentication token"
+                code: "UNAUTHORIZED"
+        '403':
+          description: Forbidden (user_id mismatch with JWT token)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: "User ID in path does not match authenticated user"
+                code: "FORBIDDEN"
+        '404':
+          description: Conversation not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: "Conversation not found"
+                code: "NOT_FOUND"
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: "An unexpected error occurred"
+                code: "INTERNAL_ERROR"
+
+  /api/{user_id}/conversations:
+    get:
+      summary: List user conversations
+      description: Retrieve all conversations for the authenticated user
+      operationId: listConversations
+      tags:
+        - Conversations
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+            minimum: 1
+            maximum: 100
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+            minimum: 0
+      responses:
+        '200':
+          description: List of conversations
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  conversations:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ConversationSummary'
+                  total:
+                    type: integer
+                  limit:
+                    type: integer
+                  offset:
+                    type: integer
+
+  /api/{user_id}/conversations/{conversation_id}:
+    get:
+      summary: Get conversation history
+      description: Retrieve full message history for a conversation
+      operationId: getConversationHistory
+      tags:
+        - Conversations
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: conversation_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: limit
+          in: query
+          description: Maximum number of messages to return
+          schema:
+            type: integer
+            default: 50
+            minimum: 1
+            maximum: 100
+      responses:
+        '200':
+          description: Conversation history
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConversationHistory'
+
+    delete:
+      summary: Delete conversation
+      description: Permanently delete a conversation and all its messages
+      operationId: deleteConversation
+      tags:
+        - Conversations
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: conversation_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Conversation deleted successfully
+        '404':
+          description: Conversation not found
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT token from Better Auth authentication
+
+  schemas:
+    ChatRequest:
+      type: object
+      required:
+        - message
+      properties:
+        conversation_id:
+          type: string
+          format: uuid
+          description: |
+            Optional conversation ID to continue existing conversation.
+            If omitted, a new conversation is created.
+          nullable: true
+        message:
+          type: string
+          minLength: 1
+          maxLength: 10000
+          description: User message content
+          example: "Add a task to buy groceries tomorrow"
+        model:
+          type: string
+          description: AI model to use (optional, defaults to server configuration)
+          example: "gpt-4.1"
+          nullable: true
+
+    ChatResponse:
+      type: object
+      required:
+        - conversation_id
+        - message_id
+        - role
+        - content
+        - tool_calls
+        - timestamp
+      properties:
+        conversation_id:
+          type: string
+          format: uuid
+          description: Conversation ID (created if new conversation)
+        message_id:
+          type: string
+          format: uuid
+          description: Unique ID for this assistant message
+        role:
+          type: string
+          enum: [assistant]
+          description: Message role (always 'assistant' for responses)
+        content:
+          type: string
+          description: Assistant response text
+        tool_calls:
+          type: array
+          description: List of MCP tools invoked during response generation
+          items:
+            $ref: '#/components/schemas/ToolCallResult'
+        timestamp:
+          type: string
+          format: date-time
+          description: Message creation timestamp (ISO 8601)
+
+    ToolCallResult:
+      type: object
+      required:
+        - id
+        - tool_name
+        - tool_input
+        - status
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique tool call ID
+        tool_name:
+          type: string
+          description: Name of the MCP tool invoked
+          example: "create_task"
+        tool_input:
+          type: object
+          description: Arguments passed to the tool
+          additionalProperties: true
+        tool_output:
+          type: object
+          description: Result returned by the tool (null if failed)
+          additionalProperties: true
+          nullable: true
+        status:
+          type: string
+          enum: [pending, running, completed, failed]
+          description: Tool execution status
+        execution_time_ms:
+          type: integer
+          description: Tool execution time in milliseconds
+          nullable: true
+        error_message:
+          type: string
+          description: Error message if status is 'failed'
+          nullable: true
+
+    ConversationSummary:
+      type: object
+      required:
+        - id
+        - title
+        - created_at
+        - updated_at
+        - message_count
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        message_count:
+          type: integer
+        last_message_preview:
+          type: string
+          nullable: true
+
+    ConversationHistory:
+      type: object
+      required:
+        - conversation_id
+        - messages
+        - total_messages
+      properties:
+        conversation_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          nullable: true
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/MessageDetail'
+        total_messages:
+          type: integer
+          description: Total number of messages in conversation
+        truncated:
+          type: boolean
+          description: Whether message list is truncated due to limit
+
+    MessageDetail:
+      type: object
+      required:
+        - id
+        - role
+        - content
+        - sequence_number
+        - created_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        role:
+          type: string
+          enum: [user, assistant, system]
+        content:
+          type: string
+        sequence_number:
+          type: integer
+        has_tool_calls:
+          type: boolean
+        tool_calls:
+          type: array
+          items:
+            $ref: '#/components/schemas/ToolCallResult'
+        created_at:
+          type: string
+          format: date-time
+
+    ErrorResponse:
+      type: object
+      required:
+        - error
+        - code
+      properties:
+        error:
+          type: string
+          description: Human-readable error message
+        code:
+          type: string
+          description: Machine-readable error code
+          enum:
+            - INVALID_INPUT
+            - UNAUTHORIZED
+            - FORBIDDEN
+            - NOT_FOUND
+            - INTERNAL_ERROR
+        details:
+          type: object
+          description: Additional error details
+          additionalProperties: true
+          nullable: true

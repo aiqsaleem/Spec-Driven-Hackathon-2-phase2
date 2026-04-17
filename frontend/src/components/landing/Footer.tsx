@@ -69,13 +69,13 @@ export const Footer: React.FC = () => {
   ];
 
   return (
-    <footer className="bg-gray-50 border-t border-gray-200">
+    <footer className="bg-gray-50 dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {/* Main Footer Grid */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
           {Object.entries(footerLinks).map(([key, section]) => (
             <div key={key}>
-              <h3 className="text-sm font-bold text-gray-900 mb-4">
+              <h3 className="text-sm font-bold text-gray-900 dark:text-gray-100 mb-4">
                 {section.title}
               </h3>
               <ul className="space-y-3">
@@ -83,7 +83,7 @@ export const Footer: React.FC = () => {
                   <li key={link.name}>
                     <a
                       href={link.href}
-                      className="text-sm text-gray-600 hover:text-gray-900 transition-colors duration-200"
+                      className="text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition-colors duration-200"
                     >
                       {link.name}
                     </a>
@@ -95,12 +95,12 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Divider */}
-        <div className="border-t border-gray-200 my-8"></div>
+        <div className="border-t border-gray-200 dark:border-gray-800 my-8"></div>
 
         {/* Bottom Bar */}
         <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
           {/* Copyright */}
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-gray-600 dark:text-gray-400">
             © 2025 Todo. All rights reserved.
           </p>
 
@@ -110,7 +110,7 @@ export const Footer: React.FC = () => {
               <a
                 key={social.name}
                 href={social.href}
-                className="text-gray-600 hover:text-gray-900 transition-colors duration-200"
+                className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 transition-colors duration-200"
                 aria-label={social.name}
               >
                 {social.icon}

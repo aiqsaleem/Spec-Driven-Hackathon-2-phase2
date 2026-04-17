@@ -1,0 +1,52 @@
+[
+  {
+    "id": "TC001",
+    "title": "postauthregister",
+    "description": "Verify user registration with valid data returns 201 and user_id; registering with existing email returns 409 error."
+  },
+  {
+    "id": "TC002",
+    "title": "postauthsignin",
+    "description": "Verify user sign-in with valid credentials returns 200 with JWT token; invalid password returns 401 error."
+  },
+  {
+    "id": "TC003",
+    "title": "getapitasks",
+    "description": "Verify authenticated user can retrieve list of tasks with 200 response; handle internal server errors with 500 response."
+  },
+  {
+    "id": "TC004",
+    "title": "getapitaskstodaylist",
+    "description": "Verify authenticated user can retrieve today's priority tasks sorted by priority and due date with 200 response; internal errors return 500."
+  },
+  {
+    "id": "TC005",
+    "title": "postapitasks",
+    "description": "Verify creating a new task with valid data returns 201 with task_id; handle internal server errors with 500."
+  },
+  {
+    "id": "TC006",
+    "title": "putapitasksid",
+    "description": "Verify updating an existing task with valid data returns 200; editing completed tasks returns 403; non-existent task returns 404."
+  },
+  {
+    "id": "TC007",
+    "title": "patchapitasksidcomplete",
+    "description": "Verify toggling task completion status returns 200; non-existent task returns 404."
+  },
+  {
+    "id": "TC008",
+    "title": "deleteapitasksid",
+    "description": "Verify deleting a task returns 200; deleting completed tasks returns 403; non-existent task returns 404."
+  },
+  {
+    "id": "TC009",
+    "title": "postapichatmessages",
+    "description": "Verify sending message to AI chatbot returns 200 with conversation details; access denied returns 403; conversation not found returns 404."
+  },
+  {
+    "id": "TC010",
+    "title": "postapitasksidattachment",
+    "description": "Verify uploading file attachment to task returns 200 with file metadata; invalid file or size >10MB returns 400; non-existent task returns 404."
+  }
+]

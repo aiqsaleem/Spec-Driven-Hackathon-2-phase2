@@ -1,0 +1,286 @@
+version: "2"
+type: backend
+tech_stack:
+  - Python 3.x
+  - FastAPI
+  - PostgreSQL
+  - SQLModel ORM
+  - JWT Authentication
+  - bcrypt
+  - APScheduler
+features:
+  - name: User Authentication
+    description: User registration and sign-in with JWT token generation
+    files:
+      - backend/src/api/auth.py
+      - backend/src/models/user.py
+      - backend/src/core/security.py
+      - backend/src/auth/jwt.py
+    endpoints:
+      - method: POST
+        path: /auth/register
+        description: Register a new user account
+        auth_required: false
+        request_schema:
+          body:
+            name: string
+            email: string
+            password: string
+        response_schema:
+          "201": RegisterResponse with user_id
+          "409": Email already registered error
+          "400": Invalid input error
+      - method: POST
+        path: /auth/sign-in
+        description: Authenticate user and receive JWT token
+        auth_required: false
+        request_schema:
+          body:
+            email: string
+            password: string
+        response_schema:
+          "200": SignInResponse with token, user_id, name, email, expires_at
+          "401": Invalid credentials error
+    depends_on: []
+
+  - name: Task Management
+    description: CRUD operations for task resources with categories and priorities
+    files:
+      - backend/src/api/tasks.py
+      - backend/src/models/task.py
+      - backend/src/api/schemas/tasks.py
+    endpoints:
+      - method: GET
+        path: /api/tasks
+        description: List all tasks for authenticated user
+        auth_required: true
+        response_schema:
+          "200": Array of TaskResponse objects
+          "500": Internal server error
+      - method: GET
+        path: /api/tasks/today-list
+        description: Get today's priority tasks (high priority or due today/tomorrow)
+        auth_required: true
+        response_schema:
+          "200": Array of TaskResponse objects
+          "500": Internal server error
+      - method: POST
+        path: /api/tasks
+        description: Create a new task
+        auth_required: true
+        request_schema:
+          body:
+            title: string (1-500 chars)
+            description: string (optional, max 5000 chars)
+            category: enum (work, personal, health, learning)
+            priority: enum (high, medium, low)
+            due_date: datetime (optional)
+        response_schema:
+          "201": TaskResponse object
+          "500": Internal server error
+      - method: GET
+        path: /api/tasks/{task_id}
+        description: Get a specific task by ID
+        auth_required: true
+        response_schema:
+          "200": TaskResponse object
+          "404": Task not found
+          "500": Internal server error
+      - method: PUT
+        path: /api/tasks/{task_id}
+        description: Update an existing task
+        auth_required: true
+        request_schema:
+          body:
+            title: string
+            description: string
+            completed: boolean
+            category: enum
+            priority: enum
+            due_date: datetime
+        response_schema:
+          "200": TaskResponse object
+          "404": Task not found
+          "403": Cannot edit completed tasks
+          "500": Internal server error
+      - method: PATCH
+        path: /api/tasks/{task_id}/complete
+        description: Toggle task completion status
+        auth_required: true
+        request_schema:
+          body:
+            completed: boolean
+        response_schema:
+          "200": TaskResponse object
+          "404": Task not found
+          "500": Internal server error
+      - method: DELETE
+        path: /api/tasks/{task_id}
+        description: Delete a task permanently
+        auth_required: true
+        response_schema:
+          "200": Success message
+          "404": Task not found
+          "403": Cannot delete completed tasks
+          "500": Internal server error
+    depends_on:
+      - User Authentication
+
+  - name: AI Chat Assistant
+    description: Conversational AI interface for task management with tool calling
+    files:
+      - backend/src/api/chat.py
+      - backend/src/models/conversation.py
+      - backend/src/models/message.py
+      - backend/src/agent/orchestrator.py
+    endpoints:
+      - method: POST
+        path: /api/chat/messages
+        description: Send a message to AI chatbot and get response
+        auth_required: true
+        request_schema:
+          body:
+            message: string (1-5000 chars)
+            conversation_id: string (optional)
+        response_schema:
+          "200": ChatResponse with conversation_id, message, tool_calls, message_id
+          "404": Conversation not found
+          "403": Access denied to conversation
+          "500": Chat processing failed
+      - method: GET
+        path: /api/chat/conversations
+        description: List user's conversations
+        auth_required: true
+        response_schema:
+          "200": Array of ConversationResponse objects
+          "500": Failed to retrieve conversations
+      - method: GET
+        path: /api/chat/conversations/{conversation_id}
+        description: Get conversation message history
+        auth_required: true
+        response_schema:
+          "200": Array of MessageResponse objects
+          "404": Conversation not found
+          "403": Access denied to conversation
+          "500": Failed to retrieve messages
+      - method: POST
+        path: /api/chat/extract-document
+        description: Extract text from uploaded document (PDF, DOCX, TXT)
+        auth_required: true
+        request_schema:
+          body:
+            file: multipart/form-data
+        response_schema:
+          "200": Extracted text with filename and file_type
+          "413": File size exceeds 10MB limit
+          "500": Failed to process document
+    depends_on:
+      - User Authentication
+      - Task Management
+
+  - name: File Attachments
+    description: Upload, download, and delete file attachments for tasks
+    files:
+      - backend/src/api/files.py
+    endpoints:
+      - method: POST
+        path: /api/tasks/{task_id}/attachment
+        description: Upload file attachment to task
+        auth_required: true
+        request_schema:
+          body:
+            file: multipart/form-data
+        response_schema:
+          "200": Success message with file metadata
+          "404": Task not found
+          "400": Invalid file type or size exceeds 10MB
+          "500": Failed to upload file
+      - method: GET
+        path: /api/tasks/{task_id}/attachment
+        description: Download task attachment
+        auth_required: true
+        response_schema:
+          "200": File download
+          "404": Task or file not found
+          "500": Failed to download file
+      - method: DELETE
+        path: /api/tasks/{task_id}/attachment
+        description: Delete task attachment
+        auth_required: true
+        response_schema:
+          "200": Success message
+          "404": Task or file not found
+          "500": Failed to delete file
+    depends_on:
+      - User Authentication
+      - Task Management
+
+  - name: Notifications System
+    description: Real-time notifications for task events and due dates
+    files:
+      - backend/src/api/notifications.py
+      - backend/src/models/notification.py
+      - backend/src/core/notification_service.py
+    endpoints:
+      - method: GET
+        path: /api/notifications
+        description: Get user notifications with optional filtering
+        auth_required: true
+        response_schema:
+          "200": Array of NotificationResponse objects
+          "500": Failed to retrieve notifications
+      - method: GET
+        path: /api/notifications/unread-count
+        description: Get count of unread notifications
+        auth_required: true
+        response_schema:
+          "200": UnreadCountResponse with unread_count
+          "500": Failed to get unread count
+      - method: POST
+        path: /api/notifications/{notification_id}/read
+        description: Mark specific notification as read
+        auth_required: true
+        response_schema:
+          "200": Success message
+          "404": Notification not found
+          "500": Failed to mark as read
+      - method: POST
+        path: /api/notifications/read-all
+        description: Mark all notifications as read
+        auth_required: true
+        response_schema:
+          "200": Success message with count
+          "500": Failed to mark all as read
+      - method: POST
+        path: /api/notifications/check
+        description: Manually trigger notification check for tasks due soon
+        auth_required: true
+        response_schema:
+          "200": Success message with count of new notifications
+          "500": Failed to check notifications
+    depends_on:
+      - User Authentication
+      - Task Management
+
+known_limitations:
+  - issue: Completed tasks older than 24 hours are automatically deleted
+    location: backend/src/api/tasks.py line 38-52
+    impact: Users cannot view task history beyond 24 hours after completion
+  - issue: Tasks due within 48 hours are automatically upgraded to high priority
+    location: backend/src/api/tasks.py line 54-72
+    impact: User-set priorities may be overridden without explicit notification
+  - issue: Only one file attachment allowed per task
+    location: backend/src/api/files.py line 52
+    impact: Users cannot attach multiple files to a single task
+  - issue: File uploads limited to 10MB
+    location: backend/src/api/files.py line 20
+    impact: Large files cannot be attached to tasks
+  - issue: Background notification checker runs every 30 minutes
+    location: backend/src/main.py line 70
+    impact: Notifications for tasks due soon may be delayed up to 30 minutes
+  - issue: No rate limiting on API endpoints
+    location: backend/src/main.py
+    impact: API vulnerable to abuse and DoS attacks
+  - issue: Global exception handler returns generic error message
+    location: backend/src/main.py line 35-41
+    impact: Debugging production issues may be difficult without detailed error information
